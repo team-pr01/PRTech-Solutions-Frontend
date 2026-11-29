@@ -74,7 +74,7 @@ const ResourcePreview = () => {
       className="bg-gradient-latest-project-bg sectionPadding font-Manrope"
     >
       <Container>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-20 items-center">
+        <div className="flex flex-col lg:flex-row gap-10 2xl:gap-20 items-center">
           {/* Left Side Content */}
           <div>
             <motion.div
@@ -109,7 +109,7 @@ const ResourcePreview = () => {
             </motion.div>
 
             <motion.h2
-              className="text-neutral-70 heading mt-4"
+              className="text-neutral-70 heading mt-2 lg:mt-4"
               variants={fadeUpVariants}
               initial="hidden"
               whileInView="visible"
@@ -123,7 +123,7 @@ const ResourcePreview = () => {
             </motion.h2>
 
             <motion.p
-              className="description text-neutral-80 mt-4"
+              className="description text-neutral-80 mt-3 lg:mt-4"
               variants={fadeUpVariants}
               initial="hidden"
               whileInView="visible"
@@ -136,7 +136,7 @@ const ResourcePreview = () => {
 
             {/* Tabs */}
             <div
-              className="mt-10 flex flex-col gap-3"
+              className="mt-8 lg:mt-10 flex flex-col gap-3"
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
             >
@@ -180,7 +180,7 @@ const ResourcePreview = () => {
                         transition={{ duration: 0.3, ease: EASE_OUT_EXPO }}
                       />
                       <span
-                        className={`font-medium transition-colors duration-300 ${
+                        className={`text-sm md:text-base font-medium transition-colors duration-300 ${
                           isActive ? "text-neutral-20" : "text-neutral-70"
                         }`}
                       >

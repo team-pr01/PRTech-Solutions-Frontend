@@ -323,12 +323,12 @@ button {
 
   /* Description Utility */
   .description {
-    @apply text-white font-Manrope text-xs md:text-sm 3xl:text-xl leading-6 md:leading-7 3xl:leading-8 font-normal;
+    @apply text-white font-Manrope text-sm 3xl:text-xl leading-6 md:leading-7 3xl:leading-8 font-normal;
   }
 
   /* Subheading Utility */
   .subHeading {
-    @apply font-medium uppercase text-sm xl:text-base tracking-wider;
+    @apply font-medium uppercase text-xs md:text-sm xl:text-base tracking-wider;
   }
   /*Section Padding  Utility */
   .sectionPadding {

@@ -27,10 +27,10 @@ const DownloadResourceForm = () => {
   };
 
   return (
-    <div className="p-5 lg:p-10 bg-gradient-contact-us-form-bg backdrop-blur-xl border border-white rounded-[20px] lg:rounded-[40px]">
-      <h2 className="text-white text-center font-Manrope text-[26px] md:text-[36px] font-semibold">
+    <div className="p-4 lg:p-10 bg-gradient-contact-us-form-bg backdrop-blur-xl border border-white rounded-[20px] lg:rounded-[40px] w-full">
+      <h2 className="text-white text-center font-Manrope text-xl md:text-[36px] font-semibold">
         Download the Free{" "}
-        <span className="font-Playfair-Display italic font-medium text-primary-10">
+        <span className="font-Playfair-Display italic font-medium text-primary-35">
           Resource
         </span>
       </h2>
@@ -108,7 +108,7 @@ const DownloadResourceForm = () => {
             </div>
           </div>
 
-          <span className="font-medium font-Manrope text-white select-none">
+          <span className="text-sm md:text-base font-medium font-Manrope text-white select-none">
             I agree to the{" "}
             <Link
               to="/terms-and-conditions"
@@ -138,9 +138,9 @@ const DownloadResourceForm = () => {
         />
       </form>
 
-      <div className="bg-primary-55 p-4 flex items-center gap-4 rounded-2xl mt-8">
+      <div className="bg-primary-55 p-3 lg:p-4 flex items-center gap-2 lg:gap-4 rounded-xl md:rounded-2xl mt-6 lg:mt-8">
         <img src={ICONS.lock} alt="" />
-        <span className="text-white font-Manrope font-semibold text-sm">
+        <span className="text-white font-Manrope font-semibold text-xs md:text-sm">
           We respect your privacy. No spam, ever.
         </span>
       </div>

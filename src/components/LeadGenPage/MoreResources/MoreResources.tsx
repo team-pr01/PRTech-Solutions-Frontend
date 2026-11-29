@@ -94,7 +94,7 @@ const MoreResources = () => {
         </div>
 
         {/* Tabs & Cards Container */}
-        <div className="mt-14 flex flex-col">
+        <div className="mt-10 lg:mt-14 flex flex-col">
           {/* Tabs Section */}
           <motion.div
             className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 w-full"

@@ -44,7 +44,7 @@ const LeadGenHero = () => {
           {/* Left Side Content */}
           <div className="flex flex-col w-full lg:w-1/2">
             <motion.div
-              className="bg-white flex items-center gap-2 rounded-3xl px-4 py-3 w-fit"
+              className="bg-white flex items-center gap-2 rounded-3xl px-4 py-1.5 lg:py-3 w-fit"
               variants={fadeUpVariants}
               initial="hidden"
               animate="visible"
@@ -66,7 +66,7 @@ const LeadGenHero = () => {
                   ease: "easeInOut",
                 }}
               />
-              <span className="text-neutral-65 font-Manrope font-semibold">
+              <span className="text-neutral-65 font-Manrope font-semibold text-xs md:text-sm">
                 Free Resource
               </span>
             </motion.div>
@@ -86,7 +86,7 @@ const LeadGenHero = () => {
             </motion.h1>
 
             <motion.p
-              className="description mt-6"
+              className="description mt-3 lg:mt-6"
               variants={fadeUpVariants}
               initial="hidden"
               animate="visible"
@@ -104,7 +104,7 @@ const LeadGenHero = () => {
               animate="visible"
               custom={0.3}
             >
-              <Link to="/contact-us" className="w-fit">
+              <Link to="/contact-us" className="w-full md:w-fit">
                 <motion.div
                   whileHover={
                     shouldReduceMotion ? undefined : { y: -2, scale: 1.02 }
@@ -112,7 +112,7 @@ const LeadGenHero = () => {
                   whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
                   transition={{ type: "spring", stiffness: 400, damping: 25 }}
                 >
-                  <Button label="Book Your Free Strategy Call" />
+                  <Button label="Book Your Free Strategy Call" className="w-full md:w-fit" />
                 </motion.div>
               </Link>
 

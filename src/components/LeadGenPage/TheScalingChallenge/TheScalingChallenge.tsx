@@ -117,7 +117,7 @@ const TheScalingChallenge = () => {
   };
 
   return (
-    <div className="relative font-Manrope py-20 md:py-28 overflow-hidden bg-neutral-20">
+    <div className="relative font-Manrope sectionPadding overflow-hidden bg-neutral-20">
       {/* Background Image */}
       <motion.img
         src={IMAGES.scalingChallenge}

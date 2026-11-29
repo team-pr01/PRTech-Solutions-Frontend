@@ -33,7 +33,7 @@ const OurGuarantee = () => {
   return (
     <div className="bg-neutral-72 sectionPadding font-Manrope overflow-hidden">
       <Container>
-        <div className="flex gap-10">
+        <div className="flex flex-col lg:flex-row gap-10">
           {/* Header */}
           <div className="flex flex-col">
             <motion.div

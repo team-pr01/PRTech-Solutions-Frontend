@@ -126,7 +126,8 @@ const HowItWorks = () => {
 
           {/* Contents */}
           <motion.div
-            className="mt-16 w-full rounded-3xl border-2 border-neutral-10/40 bg-neutral-60 backdrop-blur-[20px] flex overflow-hidden"
+            className="mt-16 w-full rounded-3xl border-2 border-neutral-10/40 bg-neutral-60 backdrop-blur-[20px] 
+             flex flex-col sm:flex-row overflow-hidden"
             variants={fadeUpVariants}
             initial="hidden"
             whileInView="visible"
@@ -145,7 +146,12 @@ const HowItWorks = () => {
                       : { backgroundColor: "rgba(255, 255, 255, 0.04)" }
                   }
                   transition={{ duration: 0.25 }}
-                  className={`p-5 ${index !== processSteps.length - 1 ? "border-r-2 border-neutral-10/40" : ""}`}
+                  className={`flex-1 min-w-0 p-5
+          ${
+            index !== processSteps.length - 1
+              ? "border-b-2 sm:border-b-0 sm:border-r-2 border-neutral-10/40"
+              : ""
+          }`}
                 >
                   <motion.div
                     initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 18 }}
@@ -158,10 +164,13 @@ const HowItWorks = () => {
                     }}
                     whileHover={shouldReduceMotion ? undefined : { y: -4 }}
                   >
-                    <div className="bg-gradient-about-us-strip p-4 flex items-center justify-center text-white text-xl rounded-[14px] w-fit">
+                    <div
+                      className="bg-gradient-about-us-strip p-4 flex items-center justify-center text-white 
+                          text-lg sm:text-xl rounded-[14px] w-fit"
+                    >
                       <Icon />
                     </div>
-                    <h4 className="text-white font-medium text-xl mt-22">
+                    <h4 className="text-white font-medium text-lg sm:text-xl mt-6 sm:mt-12 lg:mt-22">
                       {step.title}
                     </h4>
                     <p className="text-sm text-neutral-10 mt-3">
