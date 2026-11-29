@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { ICONS, IMAGES } from "../../../../assets";
 import Button from "../../../Reusable/Button/Button";
 
@@ -20,7 +21,9 @@ const CaseStudyCard = () => {
               Scaling a Tutor Marketplace 4× Faster with a Structured Hiring
               Platform
             </h1>
-            <Button label="View Case Study" />
+            <Link to={`/case-study/ecommerce`}>
+              <Button label="View Case Study" />
+            </Link>
           </div>
         </div>
       </div>

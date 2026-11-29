@@ -1,4 +1,7 @@
 import React, { useState } from "react";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
+
+const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 interface HiringStep {
   step: string;
@@ -106,17 +109,53 @@ const HIRING_STEPS: HiringStep[] = [
 
 const HiringProcess: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
+  const shouldReduceMotion = useReducedMotion();
+
+  const fadeUpVariants: Variants = {
+    hidden: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : 24,
+    },
+    visible: (delay: number = 0) => ({
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.7,
+        delay,
+        ease: EASE_OUT_EXPO,
+      },
+    }),
+  };
 
   return (
-    <section id="hiring-process" className="sectionPadding relative overflow-hidden bg-gradient-key-solution-card text-white">
+    <section
+      id="hiring-process"
+      className="sectionPadding relative overflow-hidden bg-gradient-key-solution-card text-white"
+    >
       {/* Ambient Background Accents */}
-      <div
+      <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 left-1/2 h-72 w-180 -translate-x-1/2 rounded-full bg-primary-10/15 blur-[130px]"
+        animate={
+          shouldReduceMotion
+            ? undefined
+            : {
+                opacity: [0.65, 1, 0.65],
+              }
+        }
+        transition={{
+          duration: 5.5,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
       />
-      <div
+      <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-15"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 0.15 }}
+        viewport={{ once: true, amount: 0.1 }}
+        transition={{ duration: 0.9, ease: "easeOut" }}
         style={{
           backgroundImage:
             "radial-gradient(rgba(152, 221, 255, 0.35) 1px, transparent 1px)",
@@ -129,28 +168,71 @@ const HiringProcess: React.FC = () => {
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         {/* Section Heading */}
         <div className="mx-auto max-w-3xl text-center">
-          <div className="flex items-center justify-center gap-2">
+          <motion.div
+            className="flex items-center justify-center gap-2"
+            variants={fadeUpVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }}
+            custom={0.05}
+          >
             <div className="size-4 rounded-full border-2 border-primary-10 flex items-center justify-center">
-              <div className="size-1.5 rounded-full bg-primary-10"></div>
+              <motion.div
+                className="size-1.5 rounded-full bg-primary-10"
+                animate={
+                  shouldReduceMotion
+                    ? undefined
+                    : {
+                        scale: [1, 1.35, 1],
+                        opacity: [0.8, 1, 0.8],
+                      }
+                }
+                transition={{
+                  duration: 2.2,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              />
             </div>
             <p className="text-white subHeading"> How We Hire</p>
-          </div>
+          </motion.div>
 
-          <h2 className="heading mt-4 text-white">
+          <motion.h2
+            className="heading mt-4 text-white"
+            variants={fadeUpVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }}
+            custom={0.14}
+          >
             A Hiring Process{" "}
             <span className="font-Playfair-Display italic font-medium text-primary-10">
               Built on Respect
             </span>
-          </h2>
+          </motion.h2>
 
-          <p className="description mx-auto mt-4 max-w-2xl text-neutral-99/80">
+          <motion.p
+            className="description mx-auto mt-4 max-w-2xl text-neutral-99/80"
+            variants={fadeUpVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }}
+            custom={0.22}
+          >
             No ghosting, no trick algorithm puzzles, and no 7-round gauntlet.
             Just four transparent steps from first review to offer.
-          </p>
+          </motion.p>
         </div>
 
         {/* Desktop Linear Progress Rail */}
-        <div className="mt-14 hidden lg:block">
+        <motion.div
+          className="mt-14 hidden lg:block"
+          variants={fadeUpVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.3 }}
+          custom={0.2}
+        >
           <div className="relative grid grid-cols-4 gap-6">
             <div
               aria-hidden="true"
@@ -169,128 +251,184 @@ const HiringProcess: React.FC = () => {
               const isActive = idx === activeIndex;
               return (
                 <div key={item.step} className="relative flex justify-center">
-                  <button
-                    type="button"
-                    onClick={() => setActiveIndex(idx)}
-                    onMouseEnter={() => setActiveIndex(idx)}
-                    aria-label={`Highlight step ${item.step}: ${item.title}`}
-                    className={`relative z-10 flex h-11 w-11 items-center justify-center rounded-full border font-Manrope text-xs font-bold transition-all duration-300 ${
-                      isActive
-                        ? "scale-110 border-primary-35 bg-gradient-primary-button text-white shadow-[0_0_24px_rgba(6,160,237,0.55)]"
-                        : isPassedOrActive
-                          ? "border-primary-10 bg-neutral-65 text-primary-35"
-                          : "border-neutral-83 bg-neutral-65 text-neutral-93 hover:border-primary-35/60"
-                    }`}
+                  <motion.div
+                    className="relative"
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
+                    transition={{ type: "spring", stiffness: 420, damping: 24 }}
                   >
-                    {item.step}
-                  </button>
+                    {isActive && !shouldReduceMotion && (
+                      <motion.span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-full border border-primary-35/70"
+                        initial={{ scale: 1, opacity: 0.7 }}
+                        animate={{ scale: 1.55, opacity: 0 }}
+                        transition={{
+                          duration: 1.8,
+                          repeat: Infinity,
+                          ease: "easeOut",
+                        }}
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setActiveIndex(idx)}
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      aria-label={`Highlight step ${item.step}: ${item.title}`}
+                      className={`relative z-10 flex h-11 w-11 items-center justify-center rounded-full border font-Manrope text-xs font-bold transition-all duration-300 ${
+                        isActive
+                          ? "scale-110 border-primary-35 bg-gradient-primary-button text-white shadow-[0_0_24px_rgba(6,160,237,0.55)]"
+                          : isPassedOrActive
+                            ? "border-primary-10 bg-neutral-65 text-primary-35"
+                            : "border-neutral-83 bg-neutral-65 text-neutral-93 hover:border-primary-35/60"
+                      }`}
+                    >
+                      {item.step}
+                    </button>
+                  </motion.div>
                 </div>
               );
             })}
           </div>
-        </div>
+        </motion.div>
 
         {/* Aligned Uniform-Height Step Cards */}
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:mt-6 xl:grid-cols-4">
           {HIRING_STEPS.map((item, idx) => {
             const isActive = idx === activeIndex;
             return (
-              <div
+              <motion.div
                 key={item.step}
-                onMouseEnter={() => setActiveIndex(idx)}
-                onClick={() => setActiveIndex(idx)}
-                className={`group relative flex h-full cursor-pointer flex-col rounded-2xl border p-6 transition-all duration-300 ${
-                  isActive
-                    ? "bg-gradient-schedule-call-bg border-primary-35 shadow-[0_18px_45px_rgba(6,160,237,0.28)] -translate-y-1.5"
-                    : "bg-neutral-15 border-neutral-81 hover:border-primary-35/40 hover:-translate-y-0.5"
-                }`}
+                className="grid h-full"
+                initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{
+                  duration: 0.65,
+                  delay: shouldReduceMotion ? 0 : idx * 0.1,
+                  ease: EASE_OUT_EXPO,
+                }}
               >
-                {/* Top Accent Bar */}
                 <div
-                  className={`absolute inset-x-6 top-0 h-0.5 rounded-full transition-opacity duration-300 ${
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onClick={() => setActiveIndex(idx)}
+                  className={`group relative flex h-full cursor-pointer flex-col rounded-2xl border p-6 transition-all duration-300 ${
                     isActive
-                      ? "bg-linear-to-r from-transparent via-white to-transparent opacity-90"
-                      : "opacity-0"
-                  }`}
-                />
-
-                {/* Card Header: Icon + Step/Duration */}
-                <div className="flex items-center justify-between gap-3">
-                  <div
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors duration-300 ${
-                      isActive
-                        ? "border-white/30 bg-neutral-65/70 text-primary-35 shadow-sm"
-                        : "border-neutral-81 bg-gradient-service-card-icon-bg text-primary-35"
-                    }`}
-                  >
-                    {item.icon}
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <span className="lg:hidden font-Manrope text-xs font-bold text-primary-35">
-                      Step {item.step}
-                    </span>
-                    <span
-                      className={`rounded-full border px-3 py-1 text-[11px] font-medium tracking-wide transition-colors ${
-                        isActive
-                          ? "border-white/25 bg-neutral-65/60 text-white"
-                          : "border-neutral-83 bg-neutral-15 text-primary-45"
-                      }`}
-                    >
-                      {item.duration}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Title & Body */}
-                <h3 className="mt-5 font-Manrope text-lg font-semibold leading-snug text-white">
-                  {item.title}
-                </h3>
-
-                <p
-                  className={`mt-2.5 text-sm leading-6 transition-colors ${
-                    isActive ? "text-neutral-99" : "text-neutral-93"
+                      ? "bg-gradient-schedule-call-bg border-primary-35 shadow-[0_18px_45px_rgba(6,160,237,0.28)] -translate-y-1.5"
+                      : "bg-neutral-15 border-neutral-81 hover:border-primary-35/40 hover:-translate-y-0.5"
                   }`}
                 >
-                  {item.description}
-                </p>
-
-                {/* Aligned Footer Metadata */}
-                <div className="mt-auto pt-5">
+                  {/* Top Accent Bar */}
                   <div
-                    className={`border-t pt-3.5 flex items-center gap-2 text-xs transition-colors ${
+                    className={`absolute inset-x-6 top-0 h-0.5 rounded-full transition-opacity duration-300 ${
                       isActive
-                        ? "border-white/20 text-white"
-                        : "border-neutral-81 text-primary-45/90"
+                        ? "bg-linear-to-r from-transparent via-white to-transparent opacity-90"
+                        : "opacity-0"
+                    }`}
+                  />
+
+                  {/* Card Header: Icon + Step/Duration */}
+                  <div className="flex items-center justify-between gap-3">
+                    <motion.div
+                      animate={
+                        isActive && !shouldReduceMotion
+                          ? { scale: [1, 1.1, 1] }
+                          : { scale: 1 }
+                      }
+                      transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors duration-300 ${
+                        isActive
+                          ? "border-white/30 bg-neutral-65/70 text-primary-35 shadow-sm"
+                          : "border-neutral-81 bg-gradient-service-card-icon-bg text-primary-35"
+                      }`}
+                    >
+                      {item.icon}
+                    </motion.div>
+
+                    <div className="flex items-center gap-2">
+                      <span className="lg:hidden font-Manrope text-xs font-bold text-primary-35">
+                        Step {item.step}
+                      </span>
+                      <span
+                        className={`rounded-full border px-3 py-1 text-[11px] font-medium tracking-wide transition-colors ${
+                          isActive
+                            ? "border-white/25 bg-neutral-65/60 text-white"
+                            : "border-neutral-83 bg-neutral-15 text-primary-45"
+                        }`}
+                      >
+                        {item.duration}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Title & Body */}
+                  <h3 className="mt-5 font-Manrope text-lg font-semibold leading-snug text-white">
+                    {item.title}
+                  </h3>
+
+                  <p
+                    className={`mt-2.5 text-sm leading-6 transition-colors ${
+                      isActive ? "text-neutral-99" : "text-neutral-93"
                     }`}
                   >
-                    <svg
-                      className={`h-3.5 w-3.5 shrink-0 ${
-                        isActive ? "text-primary-35" : "text-primary-10"
+                    {item.description}
+                  </p>
+
+                  {/* Aligned Footer Metadata */}
+                  <div className="mt-auto pt-5">
+                    <div
+                      className={`border-t pt-3.5 flex items-center gap-2 text-xs transition-colors ${
+                        isActive
+                          ? "border-white/20 text-white"
+                          : "border-neutral-81 text-primary-45/90"
                       }`}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2.2}
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M5 13l4 4L19 7"
-                      />
-                    </svg>
-                    <span className="font-medium">{item.outcome}</span>
+                      <svg
+                        className={`h-3.5 w-3.5 shrink-0 ${
+                          isActive ? "text-primary-35" : "text-primary-10"
+                        }`}
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2.2}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M5 13l4 4L19 7"
+                        />
+                      </svg>
+                      <span className="font-medium">{item.outcome}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
 
         {/* Bottom Guarantee Strip */}
-        <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-neutral-81 bg-neutral-15 px-6 py-4 backdrop-blur-sm">
+        <motion.div
+          className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-neutral-81 bg-neutral-15 px-6 py-4 backdrop-blur-sm"
+          variants={fadeUpVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.3 }}
+          custom={0.25}
+        >
           <div className="flex items-center gap-3 text-sm text-neutral-99/90">
-            <span className="flex h-2.5 w-2.5 shrink-0 rounded-full bg-primary-10 shadow-[0_0_10px_#06a0ed]" />
+            <motion.span
+              className="flex h-2.5 w-2.5 shrink-0 rounded-full bg-primary-10 shadow-[0_0_10px_#06a0ed]"
+              animate={
+                shouldReduceMotion
+                  ? undefined
+                  : { scale: [1, 1.3, 1], opacity: [0.85, 1, 0.85] }
+              }
+              transition={{
+                duration: 2.2,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            />
             <span>
               <strong className="font-semibold text-white">
                 Average Timeline: 10–14 Days
@@ -304,7 +442,7 @@ const HiringProcess: React.FC = () => {
           <span className="shrink-0 text-xs font-medium uppercase tracking-wider text-primary-35">
             100% Human Reviewed
           </span>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

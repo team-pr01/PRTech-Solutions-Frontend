@@ -1,14 +1,19 @@
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { ICONS, IMAGES } from "../../../assets";
 import Container from "../../Reusable/Container/Container";
 import ServiceCard from "./ServiceCard";
 import FeasibilityReviewFormModal from "../FeasibilityReviewFormModal/FeasibilityReviewFormModal";
 
+const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 const Services = () => {
   const [preselectedService, setPreselectedService] = useState<string>("");
   const [isFeasibilityReviewModalOpen, setIsFeasibilityReviewModalOpen] =
     useState<boolean>(false);
+  const [isSliderHovered, setIsSliderHovered] = useState<boolean>(false);
+  const shouldReduceMotion = useReducedMotion();
+
   const services = [
     {
       id: "01",
@@ -135,58 +140,145 @@ const Services = () => {
   }, []);
 
   useEffect(() => {
+    if (isSliderHovered || isFeasibilityReviewModalOpen) return;
+
     const interval = setInterval(() => {
-      setVirtualIndex((prev) => prev + 1);
+      setVirtualIndex((prev) =>
+        prev >= duplicatedServices.length - 1 ? initialVirtualIndex : prev + 1
+      );
     }, 4500);
     return () => clearInterval(interval);
-  }, []);
+  }, [
+    isSliderHovered,
+    isFeasibilityReviewModalOpen,
+    duplicatedServices.length,
+    initialVirtualIndex,
+  ]);
 
   const targetXOffset =
     -(virtualIndex * (cardWidth + gap)) +
     (typeof window !== "undefined" ? window.innerWidth / 2 - cardWidth / 2 : 0);
+
+  const fadeUpVariants: Variants = {
+    hidden: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : 24,
+    },
+    visible: (delay: number = 0) => ({
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.7,
+        delay,
+        ease: EASE_OUT_EXPO,
+      },
+    }),
+  };
 
   return (
     <div
       id="services"
       className="relative min-h-screen font-medium overflow-x-auto bg-neutral-20"
     >
-      <img
+      <motion.img
         src={IMAGES.serviceBg}
         alt="hero-bg"
         className="w-full h-full absolute inset-0 object-cover"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, amount: 0.1 }}
+        transition={{ duration: 0.9, ease: "easeOut" }}
       />
 
       <div className="relative z-10 py-12 md:py-18 2xl:py-25">
         <Container>
           <div className="text-center">
-            <div className="flex items-center justify-center gap-2">
+            <motion.div
+              className="flex items-center justify-center gap-2"
+              variants={fadeUpVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.3 }}
+              custom={0.05}
+            >
               <div className="size-4 rounded-full border-2 border-white flex items-center justify-center">
-                <div className="size-1.5 rounded-full bg-white"></div>
+                <motion.div
+                  className="size-1.5 rounded-full bg-white"
+                  animate={
+                    shouldReduceMotion
+                      ? undefined
+                      : {
+                          scale: [1, 1.35, 1],
+                          opacity: [0.8, 1, 0.8],
+                        }
+                  }
+                  transition={{
+                    duration: 2.2,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                />
               </div>
               <p className="text-white subHeading">Services</p>
-            </div>
+            </motion.div>
 
-            <h2 className="heading text-white text-center max-w-262 mx-auto mt-2.5">
+            <motion.h2
+              className="heading text-white text-center max-w-262 mx-auto mt-2.5"
+              variants={fadeUpVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.3 }}
+              custom={0.15}
+            >
               Services{" "}
               <span className="font-Playfair-Display italic font-medium">
                 Built Around
               </span>{" "}
               <span className="text-primary-10">Your Business</span>
-            </h2>
+            </motion.h2>
 
-            <p className="description max-w-205 mx-auto mt-4 2xl:mt-6">
+            <motion.p
+              className="description max-w-205 mx-auto mt-4 2xl:mt-6"
+              variants={fadeUpVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.3 }}
+              custom={0.25}
+            >
               We don't offer fixed service bundles. <br />
               Every solution is designed based on your business model, users,
               and growth goals.
-            </p>
+            </motion.p>
           </div>
         </Container>
 
         {/* Slider Container */}
-        <div className="mt-10 md:mt-16 w-full overflow-hidden h-[480px] md:h-[520px] 2xl:h-[600px] relative flex items-center">
+        <motion.div
+          className="mt-10 md:mt-16 w-full overflow-hidden h-120 md:h-130 2xl:h-150 relative flex items-center"
+          initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 32 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.8, delay: 0.2, ease: EASE_OUT_EXPO }}
+          onMouseEnter={() => setIsSliderHovered(true)}
+          onMouseLeave={() => setIsSliderHovered(false)}
+        >
           <motion.div
             animate={{ x: targetXOffset }}
-            transition={{ type: "spring", stiffness: 30, damping: 15 }}
+            transition={
+              shouldReduceMotion
+                ? { duration: 0.01 }
+                : { type: "spring", stiffness: 65, damping: 20, mass: 0.9 }
+            }
+            whileTap={{ cursor: "grabbing" }}
+            onPanEnd={(_, info) => {
+              if (info.offset.x < -50) {
+                setVirtualIndex((prev) =>
+                  Math.min(prev + 1, duplicatedServices.length - 1)
+                );
+              } else if (info.offset.x > 50) {
+                setVirtualIndex((prev) => Math.max(prev - 1, 0));
+              }
+            }}
             className="flex gap-6 items-center w-max px-0 md:px-8"
             style={{ cursor: "grab" }}
           >
@@ -198,17 +290,15 @@ const Services = () => {
                   data={service}
                   isExpanded={isCardExpanded}
                   cardWidth={cardWidth}
-                  onClick={() => 
-                  {
+                  onClick={() => {
                     setPreselectedService(service?.title);
                     setIsFeasibilityReviewModalOpen(true);
-                  }
-                  }
+                  }}
                 />
               );
             })}
           </motion.div>
-        </div>
+        </motion.div>
       </div>
 
       <FeasibilityReviewFormModal

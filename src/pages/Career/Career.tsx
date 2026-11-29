@@ -59,8 +59,7 @@ const Career: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-40 text-neutral-65 font-Manrope selection:bg-primary-10 selection:text-white">
-      {/* ==================== 1. HERO SECTION ==================== */}
+    <div className="">
       <CareerHero />
       <OpenPositions />
       <HiringProcess />

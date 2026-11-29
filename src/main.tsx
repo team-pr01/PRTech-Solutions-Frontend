@@ -6,12 +6,15 @@ import { router } from "./routes/routes";
 import { Provider } from "react-redux";
 import { store } from "./redux/store";
 import { Toaster } from "react-hot-toast";
+import SmoothScroll from "./components/SmoothScroll";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
-  <Provider store={store}>
-     <HelmetProvider>
-      <RouterProvider router={router} />
-      <Toaster position="top-center" />
-    </HelmetProvider>
-  </Provider>,
+  <SmoothScroll>
+    <Provider store={store}>
+      <HelmetProvider>
+        <RouterProvider router={router} />
+        <Toaster position="bottom-center" />
+      </HelmetProvider>
+    </Provider>
+  </SmoothScroll>,
 );

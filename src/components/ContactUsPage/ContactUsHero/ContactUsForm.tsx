@@ -1,12 +1,14 @@
 /* eslint-disable react-hooks/set-state-in-effect */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import Textarea from "../../Reusable/TextArea/TextArea";
 import Button from "../../Reusable/Button/Button";
 import TextInput from "../../Reusable/TextInput/TextInput";
-import { useRef, useState, useEffect } from "react";
-import toast from "react-hot-toast";
-import emailjs from "@emailjs/browser";
 import { ICONS } from "../../../assets";
+import { useBookDiscoveryCallMutation } from "../../../redux/Features/DiscoveryCall/discoveryCallApi";
+import toast from "react-hot-toast";
 
 type TFormData = {
   name: string;
@@ -16,76 +18,59 @@ type TFormData = {
 };
 
 const ContactUsForm = () => {
-  const formRef = useRef<HTMLFormElement>(null);
+  const [bookDiscoveryCall, { isLoading }] = useBookDiscoveryCallMutation();
 
   const [sent, setSent] = useState<boolean>(false);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [countdown, setCountdown] = useState<number>(5);
-
-  // Auto-hide success bar after 5 seconds
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let countdownInterval: ReturnType<typeof setInterval> | undefined;
-
-    if (sent) {
-      setCountdown(5);
-
-      countdownInterval = setInterval(() => {
-        setCountdown((prev) => {
-          if (prev <= 1) {
-            clearInterval(countdownInterval);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-
-      timer = setTimeout(() => {
-        setSent(false);
-        setCountdown(5);
-      }, 5000);
-    }
-
-    return () => {
-      if (timer) clearTimeout(timer);
-      if (countdownInterval) clearInterval(countdownInterval);
-    };
-  }, [sent]);
-
-  const sendEmail = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    if (!formRef.current) return;
-
-    setIsLoading(true);
-
-    try {
-      await emailjs.sendForm(
-        "service_35a8sxq",
-        "template_0743afm",
-        formRef.current,
-        "i-4z2W4xgSOfPtEtl",
-      );
-
-      setSent(true);
-      formRef.current.reset();
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed! Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const {
     register,
+    handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<TFormData>();
+
+  // Auto-close success notification
+  useEffect(() => {
+    if (!sent) return;
+
+    if (countdown <= 0) {
+      setSent(false);
+      setCountdown(5);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setCountdown((prev) => prev - 1);
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [sent, countdown]);
 
   // Handle manual close
   const handleClose = () => {
     setSent(false);
     setCountdown(5);
+  };
+
+  // Submit form
+  const onSubmit = async (data: TFormData) => {
+    try {
+      await bookDiscoveryCall({
+        name: data.name.trim(),
+        email: data.email.trim(),
+        phoneNumber: data.phoneNumber.trim(),
+        message: data.message.trim(),
+      }).unwrap();
+
+      reset();
+      setCountdown(5);
+      setSent(true);
+    } catch (error: any) {
+      toast.error(
+        error?.data?.message || "Something went wrong. Please try again later.",
+      );
+    }
   };
 
   return (
@@ -98,8 +83,8 @@ const ContactUsForm = () => {
       </h2>
 
       <form
-        ref={formRef}
-        onSubmit={sendEmail}
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
         className="flex flex-col gap-4 mt-8"
       >
         <TextInput
@@ -107,6 +92,10 @@ const ContactUsForm = () => {
           placeholder="Enter your name"
           {...register("name", {
             required: "Name is required",
+            minLength: {
+              value: 2,
+              message: "Name must be at least 2 characters",
+            },
           })}
         />
 
@@ -129,6 +118,10 @@ const ContactUsForm = () => {
           type="tel"
           {...register("phoneNumber", {
             required: "Phone number is required",
+            minLength: {
+              value: 7,
+              message: "Please enter a valid phone number",
+            },
           })}
         />
 
@@ -136,8 +129,13 @@ const ContactUsForm = () => {
           label="What are you looking to build?"
           placeholder="Describe your vision, goals, or technical challenges..."
           error={errors.message}
-          {...register("message")}
-          isRequired={false}
+          {...register("message", {
+            required: "Please describe your requirements",
+            minLength: {
+              value: 10,
+              message: "Please provide at least 10 characters",
+            },
+          })}
         />
 
         <Button
@@ -148,19 +146,23 @@ const ContactUsForm = () => {
           isLoading={isLoading}
         />
 
-        {/* Success Bar with Countdown */}
+        {/* Success Notification */}
         {sent && (
-          <div className="p-4 bg-primary-10/40 rounded-lg text-white text-xs font-medium flex items-center justify-between mt-3 animate-slideDown">
+          <div className="p-4 bg-primary-10/40 rounded-lg text-white text-xs font-medium flex items-center justify-between gap-3 mt-3 animate-slideDown">
             <div className="flex items-center gap-2">
               <img src={ICONS.tick} alt="" className="size-6" />
-              Thanks for your interest. We will contact you shortly!
+              <span>
+                Thanks for your interest. We will contact you shortly!
+              </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 shrink-0">
               <div className="size-6 rounded-full border border-white text-white flex items-center justify-center text-xs font-semibold">
                 {countdown}
               </div>
+
               <button
+                type="button"
                 onClick={handleClose}
                 className="text-white/70 hover:text-white transition-colors"
                 aria-label="Close"
@@ -172,7 +174,6 @@ const ContactUsForm = () => {
         )}
       </form>
 
-      {/* Add this to your global CSS or tailwind config */}
       <style>{`
         @keyframes slideDown {
           from {
@@ -184,6 +185,7 @@ const ContactUsForm = () => {
             transform: translateY(0);
           }
         }
+
         .animate-slideDown {
           animation: slideDown 0.4s ease-out forwards;
         }

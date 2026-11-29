@@ -1,4 +1,15 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable react-refresh/only-export-components */
+import { useEffect, useState } from "react";
+import {
+  animate,
+  motion,
+  useReducedMotion,
+  type Variants,
+} from "framer-motion";
+
+const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 export const JOB_OPENINGS = [
   {
     id: "senior-fullstack-engineer",
@@ -174,7 +185,85 @@ export const JOB_OPENINGS = [
   },
 ];
 
+interface HeroStat {
+  value: string;
+  numericTarget?: number;
+  suffix?: string;
+  label: string;
+}
+
+const HERO_STATS: HeroStat[] = [
+  { value: "40+", numericTarget: 40, suffix: "+", label: "Product Builders" },
+  { value: "Remote", label: "Async-First Culture" },
+  { value: "96%", numericTarget: 96, suffix: "%", label: "Team Retention" },
+  {
+    value: "100%",
+    numericTarget: 100,
+    suffix: "%",
+    label: "Custom Architecture",
+  },
+];
+
+const AnimatedHeroStatCard = ({
+  stat,
+  index,
+  shouldReduceMotion,
+}: {
+  stat: HeroStat;
+  index: number;
+  shouldReduceMotion: boolean | null;
+}) => {
+  const [count, setCount] = useState<number>(
+    shouldReduceMotion || stat.numericTarget === undefined
+      ? (stat.numericTarget ?? 0)
+      : 0
+  );
+
+  useEffect(() => {
+    if (stat.numericTarget === undefined) return;
+    if (shouldReduceMotion) {
+      setCount(stat.numericTarget);
+      return;
+    }
+
+    const controls = animate(0, stat.numericTarget, {
+      duration: 1.5,
+      delay: 0.45 + index * 0.08,
+      ease: EASE_OUT_EXPO,
+      onUpdate: (latest) => {
+        const rounded = Math.round(latest);
+        setCount((prev) => (prev === rounded ? prev : rounded));
+      },
+    });
+
+    return () => controls.stop();
+  }, [stat.numericTarget, index, shouldReduceMotion]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: 0.65,
+        delay: 0.4 + index * 0.08,
+        ease: EASE_OUT_EXPO,
+      }}
+      whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+      className="rounded-2xl border border-neutral-81 bg-neutral-15 px-4 py-5 backdrop-blur-sm"
+    >
+      <div className="font-Manrope text-2xl md:text-3xl font-bold text-white">
+        {stat.numericTarget !== undefined
+          ? `${count}${stat.suffix ?? ""}`
+          : stat.value}
+      </div>
+      <div className="mt-1 text-xs md:text-sm text-neutral-93">{stat.label}</div>
+    </motion.div>
+  );
+};
+
 const CareerHero = () => {
+  const shouldReduceMotion = useReducedMotion();
+
   const handleOpenPositionsClick = () => {
     const element = document.getElementById("open-positions");
     if (element) {
@@ -187,12 +276,32 @@ const CareerHero = () => {
       element.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
+
+  const fadeUpVariants: Variants = {
+    hidden: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : 24,
+    },
+    visible: (delay: number = 0) => ({
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.7,
+        delay,
+        ease: EASE_OUT_EXPO,
+      },
+    }),
+  };
+
   return (
     <section className="relative overflow-hidden bg-gradient-our-work-hero-bg pt-30 md:pt-32 lg:pt-44 3xl:pt-48 pb-20 md:pb-28 3xl:pb-32">
       {/* Subtle decorative grid & radial ambient glow */}
-      <div
+      <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-25"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 0.25 }}
+        transition={{ duration: 1, ease: "easeOut" }}
         style={{
           backgroundImage:
             "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)",
@@ -201,14 +310,32 @@ const CareerHero = () => {
             "radial-gradient(ellipse 75% 65% at 50% 25%, black 20%, transparent 100%)",
         }}
       />
-      <div
+      <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 left-1/2 h-80 w-180 -translate-x-1/2 rounded-full bg-primary-10/20 blur-[110px]"
+        animate={
+          shouldReduceMotion
+            ? undefined
+            : {
+                opacity: [0.65, 1, 0.65],
+              }
+        }
+        transition={{
+          duration: 5.5,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
       />
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 text-center">
         {/* Top Pill Badge */}
-        <div className="bg-white rounded-3xl px-2 sm:px-4 py-1 flex items-center justify-center gap-2 w-fit mx-auto">
+        <motion.div
+          className="bg-white rounded-3xl px-2 sm:px-4 py-1 flex items-center justify-center gap-2 w-fit mx-auto"
+          variants={fadeUpVariants}
+          initial="hidden"
+          animate="visible"
+          custom={0.05}
+        >
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-35 opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-primary-10" />
@@ -218,78 +345,111 @@ const CareerHero = () => {
             Open Roles)
           </span>
           {/* <button onClick={handleScrollToTestimonial} className="text-primary-10 underline">See Reviews ↓</button> */}
-        </div>
+        </motion.div>
 
         {/* Main Heading matching your exact format */}
-        <h1 className="heading text-white text-center max-w-262 mx-auto mt-5">
+        <motion.h1
+          className="heading text-white text-center max-w-262 mx-auto mt-5"
+          variants={fadeUpVariants}
+          initial="hidden"
+          animate="visible"
+          custom={0.14}
+        >
           Build{" "}
           <span className="font-Playfair-Display italic font-medium text-primary-35">
             Custom Digital Systems
           </span>{" "}
           With People Who Care About Craft
-        </h1>
+        </motion.h1>
 
         {/* Subtitle matching your exact format */}
-        <p className="description max-w-180 2xl:max-w-205 mx-auto mt-6 text-neutral-99/85">
+        <motion.p
+          className="description max-w-180 2xl:max-w-205 mx-auto mt-6 text-neutral-99/85"
+          variants={fadeUpVariants}
+          initial="hidden"
+          animate="visible"
+          custom={0.22}
+        >
           We don&apos;t ship cookie-cutter templates or chase busywork. Join a
           high-ownership team of engineers, designers, and strategists building
           software that solves real business bottlenecks.
-        </p>
+        </motion.p>
 
         {/* Hero CTA Buttons */}
-        <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <button
-            onClick={handleHiringProcessClick}
-            type="button"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-neutral-83 bg-neutral-15 px-7 py-3.5 text-sm md:text-base font-medium text-white backdrop-blur-md transition-all duration-300 hover:border-primary-35/60 hover:bg-neutral-81"
+        <motion.div
+          className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4"
+          variants={fadeUpVariants}
+          initial="hidden"
+          animate="visible"
+          custom={0.3}
+        >
+          <motion.div
+            className="w-full sm:w-auto"
+            whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}
           >
-            View Hiring Process
-          </button>
-
-          <button
-            onClick={handleOpenPositionsClick}
-            type="button"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-primary-button px-7 py-3.5 text-sm md:text-base font-semibold text-white shadow-button transition-all duration-300 hover:brightness-110 hover:-translate-y-0.5"
-          >
-            <span>Explore Open Roles</span>
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
+            <button
+              onClick={handleHiringProcessClick}
+              type="button"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-neutral-83 bg-neutral-15 px-7 py-3.5 text-sm md:text-base font-medium text-white backdrop-blur-md transition-all duration-300 hover:border-primary-35/60 hover:bg-neutral-81"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M19 9l-7 7-7-7"
-              />
-            </svg>
-          </button>
-        </div>
+              View Hiring Process
+            </button>
+          </motion.div>
+
+          <motion.div
+            className="w-full sm:w-auto"
+            whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+          >
+            <button
+              onClick={handleOpenPositionsClick}
+              type="button"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-primary-button px-7 py-3.5 text-sm md:text-base font-semibold text-white shadow-button transition-all duration-300 hover:brightness-110 hover:-translate-y-0.5"
+            >
+              <span>Explore Open Roles</span>
+              <motion.svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+                animate={shouldReduceMotion ? undefined : { y: [0, 3, 0] }}
+                transition={{
+                  duration: 1.8,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M19 9l-7 7-7-7"
+                />
+              </motion.svg>
+            </button>
+          </motion.div>
+        </motion.div>
 
         {/* Divider line */}
-        <div className="mx-auto mt-8 md:mt-14 h-px max-w-3xl bg-gradient-why-work-with-us-section-divider" />
+        <motion.div
+          className="mx-auto mt-8 md:mt-14 h-px max-w-3xl bg-gradient-why-work-with-us-section-divider"
+          initial={{ opacity: 0, scaleX: shouldReduceMotion ? 1 : 0 }}
+          animate={{ opacity: 1, scaleX: 1 }}
+          transition={{ duration: 0.8, delay: 0.36, ease: EASE_OUT_EXPO }}
+        />
 
         {/* Key Stats Row */}
         <div className="mx-auto t-8 md:mt-10 grid max-w-4xl grid-cols-2 gap-6 md:grid-cols-4">
-          {[
-            { value: "40+", label: "Product Builders" },
-            { value: "Remote", label: "Async-First Culture" },
-            { value: "96%", label: "Team Retention" },
-            { value: "100%", label: "Custom Architecture" },
-          ].map((stat) => (
-            <div
+          {HERO_STATS.map((stat, index) => (
+            <AnimatedHeroStatCard
               key={stat.label}
-              className="rounded-2xl border border-neutral-81 bg-neutral-15 px-4 py-5 backdrop-blur-sm"
-            >
-              <div className="font-Manrope text-2xl md:text-3xl font-bold text-white">
-                {stat.value}
-              </div>
-              <div className="mt-1 text-xs md:text-sm text-neutral-93">
-                {stat.label}
-              </div>
-            </div>
+              stat={stat}
+              index={index}
+              shouldReduceMotion={shouldReduceMotion}
+            />
           ))}
         </div>
       </div>

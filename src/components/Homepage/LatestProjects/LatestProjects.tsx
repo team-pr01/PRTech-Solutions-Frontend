@@ -3,6 +3,7 @@ import { useState, useRef } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Container from "../../Reusable/Container/Container";
 import { IMAGES } from "../../../assets";
 import { Link } from "react-router-dom";
@@ -11,6 +12,8 @@ import LatestProjectsHeader from "./LatestProjectsHeader";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
+
+const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 // Project data
 export const projectsData = [
@@ -189,6 +192,7 @@ const LatestProjects = () => {
   // const [activeIndustryTab, setActiveIndustryTab] = useState<string>("All");
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const swiperRef = useRef<SwiperType | null>(null);
+  const shouldReduceMotion = useReducedMotion();
 
   // const industries = ["All", "Fintech", "Healthcare", "SaaS", "E-commerce"];
   const currentProject = projectsData[activeIndex];
@@ -219,7 +223,13 @@ const LatestProjects = () => {
 
           <div className="flex flex-col lg:flex-row gap-5 w-full">
             {/* Middle part - Carousel */}
-            <div className="w-full lg:w-[60%]">
+            <motion.div
+              className="w-full lg:w-[60%]"
+              initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.75, ease: EASE_OUT_EXPO }}
+            >
               <Swiper
                 onSwiper={(swiper) => (swiperRef.current = swiper)}
                 onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
@@ -240,84 +250,148 @@ const LatestProjects = () => {
                   </SwiperSlide>
                 ))}
               </Swiper>
-            </div>
+            </motion.div>
 
             {/* Right part */}
-            <div className="flex flex-col justify-between h-fit w-full lg:w-[40%]">
-              <div>
-                <h3 className="text-neutral-70 font-semibold text-lg">
-                  <Link
-                    to={currentProject?.link || "/"}
-                    target="_blank"
-                    className="text-primary-10 underline"
-                  >
-                    {currentProject?.name}
-                  </Link>{" "}
-                  {currentProject?.title}
-                </h3>
+            <motion.div
+              className="flex flex-col justify-between h-fit w-full lg:w-[40%]"
+              initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.75, delay: 0.12, ease: EASE_OUT_EXPO }}
+            >
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentProject?.id}
+                  initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -8 }}
+                  transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
+                >
+                  <div>
+                    <h3 className="text-neutral-70 font-semibold text-lg">
+                      <Link
+                        to={currentProject?.link || "/"}
+                        target="_blank"
+                        className="text-primary-10 underline"
+                      >
+                        {currentProject?.name}
+                      </Link>{" "}
+                      {currentProject?.title}
+                    </h3>
 
-                <div className="flex items-center gap-2 flex-wrap mt-3">
-                  {currentProject?.tags.map((tag, idx) => (
-                    <div
-                      key={idx}
-                      className="px-3 py-2 bg-primary-30 rounded-lg text-primary-10 text-[10px] 2xl:text-xs font-medium"
-                    >
-                      {tag}
+                    <div className="flex items-center gap-2 flex-wrap mt-3">
+                      {currentProject?.tags.map((tag, idx) => (
+                        <motion.div
+                          key={tag}
+                          initial={{
+                            opacity: 0,
+                            scale: shouldReduceMotion ? 1 : 0.92,
+                          }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{
+                            duration: 0.25,
+                            delay: idx * 0.03,
+                            ease: EASE_OUT_EXPO,
+                          }}
+                          whileHover={
+                            shouldReduceMotion ? undefined : { y: -2 }
+                          }
+                          className="px-3 py-2 bg-primary-30 rounded-lg text-primary-10 text-[10px] 2xl:text-xs font-medium"
+                        >
+                          {tag}
+                        </motion.div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              </div>
+                  </div>
 
-              <div className="bg-gradient-project-metrics-bg p-4 rounded-xl mt-3 lg:mt-6 2xl:mt-10">
-                <h4 className="text-neutral-80 text-xs font-medium">
-                  Key Metrics
-                </h4>
-                <div className="flex flex-col gap-2 mt-2">
-                  {currentProject?.metrics.map((metric, idx) => (
-                    <p
-                      key={idx}
-                      className="text-neutral-65 font-medium border-b border-primary-35 pb-3 text-xs 2xl:text-sm"
-                    >
-                      {metric}
-                    </p>
-                  ))}
-                </div>
-              </div>
-            </div>
+                  <div className="bg-gradient-project-metrics-bg p-4 rounded-xl mt-3 lg:mt-6 2xl:mt-10">
+                    <h4 className="text-neutral-80 text-xs font-medium">
+                      Key Metrics
+                    </h4>
+                    <div className="flex flex-col gap-2 mt-2">
+                      {currentProject?.metrics.map((metric, idx) => (
+                        <motion.p
+                          key={metric}
+                          initial={{
+                            opacity: 0,
+                            x: shouldReduceMotion ? 0 : -8,
+                          }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{
+                            duration: 0.3,
+                            delay: 0.06 + idx * 0.04,
+                            ease: EASE_OUT_EXPO,
+                          }}
+                          className="text-neutral-65 font-medium border-b border-primary-35 pb-3 text-xs 2xl:text-sm"
+                        >
+                          {metric}
+                        </motion.p>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </motion.div>
           </div>
         </div>
 
         {/* Navigation buttons and pagination dots */}
-        <div className="flex items-center justify-center gap-20 mt-10">
-          <button
-            onClick={() => swiperRef.current?.slidePrev()}
-            className="size-10 rounded-full bg-white border border-neutral-65 text-neutral-65 text-lg hover:bg-primary-10 hover:text-white hover:border-primary-10 transition duration-300 flex items-center justify-center"
+        <motion.div
+          className="flex items-center justify-center gap-20 mt-10"
+          initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.6, delay: 0.15, ease: EASE_OUT_EXPO }}
+        >
+          <motion.div
+            whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
+            transition={{ type: "spring", stiffness: 400, damping: 22 }}
           >
-            <LuArrowLeft />
-          </button>
+            <button
+              onClick={() => swiperRef.current?.slidePrev()}
+              className="size-10 rounded-full bg-white border border-neutral-65 text-neutral-65 text-lg hover:bg-primary-10 hover:text-white hover:border-primary-10 transition duration-300 flex items-center justify-center"
+            >
+              <LuArrowLeft />
+            </button>
+          </motion.div>
 
           {/* Custom Pagination Dots */}
           <div className="flex items-center gap-3">
             {projectsData.map((_, idx) => (
-              <button
+              <motion.div
                 key={idx}
-                onClick={() => swiperRef.current?.slideTo(idx)}
-                className={`transition-all duration-300 rounded-full ${
-                  activeIndex === idx
-                    ? "w-8 h-2 bg-primary-10"
-                    : "w-2 h-2 bg-neutral-50/50 hover:bg-primary-10/50"
-                }`}
-              />
+                className="flex items-center"
+                whileHover={shouldReduceMotion ? undefined : { scale: 1.25 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.85 }}
+                transition={{ type: "spring", stiffness: 450, damping: 25 }}
+              >
+                <button
+                  onClick={() => swiperRef.current?.slideTo(idx)}
+                  className={`transition-all duration-300 rounded-full ${
+                    activeIndex === idx
+                      ? "w-8 h-2 bg-primary-10"
+                      : "w-2 h-2 bg-neutral-50/50 hover:bg-primary-10/50"
+                  }`}
+                />
+              </motion.div>
             ))}
           </div>
 
-          <button
-            onClick={() => swiperRef.current?.slideNext()}
-            className="size-10 rounded-full bg-primary-10 border border-primary-10 text-white text-lg hover:bg-primary-10/80 transition duration-300 flex items-center justify-center"
+          <motion.div
+            whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
+            transition={{ type: "spring", stiffness: 400, damping: 22 }}
           >
-            <LuArrowRight />
-          </button>
-        </div>
+            <button
+              onClick={() => swiperRef.current?.slideNext()}
+              className="size-10 rounded-full bg-primary-10 border border-primary-10 text-white text-lg hover:bg-primary-10/80 transition duration-300 flex items-center justify-center"
+            >
+              <LuArrowRight />
+            </button>
+          </motion.div>
+        </motion.div>
       </Container>
     </div>
   );

@@ -50,11 +50,10 @@ const Blogs = () => {
       setPage((prev) => prev + 1);
     }
   }, [isFetching, hasMore]);
-  
+
   return (
     <div>
       <BlogsHero totalBlogsCount={allBlogs?.length || 0} />
-
       <AllBlogs
         blogs={allBlogs || []}
         meta={data?.data?.meta}

@@ -1,7 +1,12 @@
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { ICONS, IMAGES } from "../../../assets";
 import Container from "../../Reusable/Container/Container";
 
+const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 const KeySolutions = () => {
+  const shouldReduceMotion = useReducedMotion();
+
   const keySolutions = [
     {
       icon: ICONS.jobPosting,
@@ -34,36 +39,93 @@ const KeySolutions = () => {
         "Digitally signed confirmation letters, invoice generation, and multi-channel notifications across SMS, Email, and WhatsApp — all hands-off.",
     },
   ];
+
+  const fadeUpVariants: Variants = {
+    hidden: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : 24,
+    },
+    visible: (delay: number = 0) => ({
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.7,
+        delay,
+        ease: EASE_OUT_EXPO,
+      },
+    }),
+  };
+
   return (
     <div className="relative h-fit font-Manrope overflow-x-auto bg-neutral-20">
-      <img
+      <motion.img
         src={IMAGES.keySolutionsBg}
         alt="hero-bg"
         className="w-full h-full absolute inset-0 object-cover"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, amount: 0.1 }}
+        transition={{ duration: 0.9, ease: "easeOut" }}
       />
 
       <div className="relative z-10 py-12 md:py-18 2xl:py-25">
         <Container>
           <div className="text-center">
-            <div className="flex items-center justify-center gap-2">
+            <motion.div
+              className="flex items-center justify-center gap-2"
+              variants={fadeUpVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.3 }}
+              custom={0.05}
+            >
               <div className="size-4 rounded-full border-2 border-primary-10 flex items-center justify-center">
-                <div className="size-1.5 rounded-full bg-primary-10"></div>
+                <motion.div
+                  className="size-1.5 rounded-full bg-primary-10"
+                  animate={
+                    shouldReduceMotion
+                      ? undefined
+                      : {
+                          scale: [1, 1.35, 1],
+                          opacity: [0.8, 1, 0.8],
+                        }
+                  }
+                  transition={{
+                    duration: 2.2,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                />
               </div>
               <p className="text-white subHeading">Key Solutions</p>
-            </div>
+            </motion.div>
 
-            <h2 className="heading text-white text-center max-w-262 mx-auto mt-2.5">
+            <motion.h2
+              className="heading text-white text-center max-w-262 mx-auto mt-2.5"
+              variants={fadeUpVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.3 }}
+              custom={0.14}
+            >
               Instead of vague improvements, here’s what{" "}
               <span className="font-Playfair-Display italic font-medium">
                 Actually Changed
               </span>
-            </h2>
+            </motion.h2>
           </div>
 
           <div className="grid grid-cols-2 gap-5 mt-18">
             {keySolutions?.map((solution, index) => (
-              <div
+              <motion.div
                 key={solution?.title}
+                variants={fadeUpVariants}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.15 }}
+                custom={0.1 + (index % 2) * 0.12}
+                whileHover={shouldReduceMotion ? undefined : { y: -5 }}
+                transition={{ type: "spring", stiffness: 320, damping: 24 }}
                 className={`bg-gradient-key-solution-card border-white rounded-[20px] backdrop-blur-6 p-10 relative group ${
                   index === keySolutions.length - 1 ? "col-span-2" : ""
                 }`}
@@ -107,16 +169,16 @@ const KeySolutions = () => {
                     </defs>
                   </svg>
                 </div>
-                <div className="bg-neutral-83 size-14 rounded-lg flex items-center justify-center">
+                <div className="bg-neutral-83 size-14 rounded-lg flex items-center justify-center relative z-10">
                   <img src={solution?.icon} alt="" className="size-8" />
                 </div>
-                <h4 className="text-white text-[28px] font-medium mt-6">
+                <h4 className="text-white text-[28px] font-medium mt-6 relative z-10">
                   {solution?.title}
                 </h4>
-                <p className="text-neutral-40/70 leading-6 mt-4">
+                <p className="text-neutral-40/70 leading-6 mt-4 relative z-10">
                   {solution?.description}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </Container>

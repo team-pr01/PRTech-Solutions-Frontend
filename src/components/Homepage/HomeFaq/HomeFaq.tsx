@@ -1,7 +1,12 @@
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 import Accordion from "../../Reusable/Accordion/Accordion";
 import Container from "../../Reusable/Container/Container";
 
+const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 const HomeFaq = () => {
+  const shouldReduceMotion = useReducedMotion();
+
   const accordingData = [
     {
       title: "What types of software solutions do you build?",
@@ -44,30 +49,84 @@ const HomeFaq = () => {
         "We offer flexible pricing models: fixed-cost for defined scope, hourly for ongoing work, or dedicated team monthly retainers. We provide transparent quotes with no hidden fees.",
     },
   ];
+
+  const fadeUpVariants: Variants = {
+    hidden: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : 24,
+    },
+    visible: (delay: number = 0) => ({
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.7,
+        delay,
+        ease: EASE_OUT_EXPO,
+      },
+    }),
+  };
+
   return (
     <div className="bg-gradient-faq-bg font-Manrope py-12 md:py-18 2xl:py-25">
       <Container>
         <div className="flex flex-col lg:flex-row justify-between gap-10 xl:gap-14 2xl:gap-20">
           {/* Header */}
           <div className="w-full lg:w-[40%] block lg:sticky top-40 self-start">
-            <div className="flex items-center gap-2">
+            <motion.div
+              className="flex items-center gap-2"
+              variants={fadeUpVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.3 }}
+              custom={0.05}
+            >
               <div className="size-4 rounded-full border-2 border-primary-10 flex items-center justify-center">
-                <div className="size-1.5 rounded-full bg-primary-10"></div>
+                <motion.div
+                  className="size-1.5 rounded-full bg-primary-10"
+                  animate={
+                    shouldReduceMotion
+                      ? undefined
+                      : {
+                          scale: [1, 1.35, 1],
+                          opacity: [0.8, 1, 0.8],
+                        }
+                  }
+                  transition={{
+                    duration: 2.2,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                />
               </div>
               <p className="text-neutral-70 subHeading">FAQ</p>
-            </div>
+            </motion.div>
 
-            <h2 className="text-neutral-70 heading mt-2.5 max-w-120">
+            <motion.h2
+              className="text-neutral-70 heading mt-2.5 max-w-120"
+              variants={fadeUpVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.3 }}
+              custom={0.15}
+            >
               Frequently{" "}
               <span className="font-Playfair-Display italic font-medium">
                 Asked
               </span>{" "}
               <span className="text-primary-10">Questions</span>{" "}
-            </h2>
+            </motion.h2>
           </div>
-          <div className="w-full lgw-[60%]">
+
+          <motion.div
+            className="w-full lgw-[60%]"
+            variants={fadeUpVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.15 }}
+            custom={0.2}
+          >
             <Accordion accordingData={accordingData} />
-          </div>
+          </motion.div>
         </div>
       </Container>
     </div>
