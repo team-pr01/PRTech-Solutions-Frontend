@@ -21,7 +21,7 @@ const ServiceMegaMenu = () => {
     { label: "Graphics & Brand Design", icon: FiPenTool, href: "/services" },
     { label: "AI Development & Integration", icon: FiCpu, href: "/services" },
     { label: "Deployment & DevOps", icon: FiSettings, href: "/services" },
-    { label: "Maintenance & Support", icon: FiTrendingUp, href: "/services" },
+    { label: "Maintenance & Support", icon: FiTrendingUp, href: "/services/maintenance-and-support" },
     {
       label: "Business Automation Solutions",
       icon: FiBriefcase,

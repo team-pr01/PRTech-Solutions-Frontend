@@ -16,6 +16,7 @@ import LeadGen from "../pages/LeadGen/LeadGen";
 import CaseStudyDetails from "../pages/CaseStudyDetails/CaseStudyDetails";
 import Career from "../pages/Career/Career";
 import JobDetails from "../pages/JobDetails/JobDetails";
+import MaintenanceAndSupport from "../pages/Services/MaintenanceAndSupport/MaintenanceAndSupport";
 
 export const router = createBrowserRouter([
   {
@@ -78,6 +79,10 @@ export const router = createBrowserRouter([
       {
         path: "/career/job/:id",
         element: <JobDetails />,
+      },
+      {
+        path: "/services/maintenance-and-support",
+        element: <MaintenanceAndSupport />,
       },
       {
         path: "*",

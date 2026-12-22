@@ -17,6 +17,7 @@ import ctaBg5 from "./images/cta-bg5.webp";
 import ctaBg6 from "./images/cta-bg6.webp";
 import ctaBg7 from "./images/cta-bg7.webp";
 import ctaBg8 from "./images/cta-bg8.webp";
+import ctaBg9 from "./images/cta-bg9.webp";
 import dummyClientPicture from "./images/clients-pictures/dummyClient.webp";
 import ShorifulIslamTonmoy from "./images/clients-pictures/Shoriful-Islam-Tonmoy.webp";
 import AkashDevnath from "./images/clients-pictures/Akash-Devnath.webp";
@@ -189,6 +190,7 @@ export const IMAGES = {
     ctaBg6,
     ctaBg7,
     ctaBg8,
+    ctaBg9,
     aiAssistant,
     intelligentMatching,
     contentAware,
