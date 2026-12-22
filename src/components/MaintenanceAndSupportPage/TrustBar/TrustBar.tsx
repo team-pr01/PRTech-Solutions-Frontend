@@ -175,7 +175,6 @@ const TrustBar = () => {
           </div>
 
           {/* Centered dual-row logo marquee */}
-          {/* Centered dual-row logo marquee */}
           <motion.div
             variants={fadeUpVariants}
             initial="hidden"
@@ -213,7 +212,7 @@ const TrustBar = () => {
               </div>
 
               {/* Row 2 — reverse direction */}
-              <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+              {/* <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
                 <div
                   className="flex gap-4 w-max"
                   style={{
@@ -234,7 +233,7 @@ const TrustBar = () => {
                     </div>
                   ))}
                 </div>
-              </div>
+              </div> */}
             </div>
           </motion.div>
         </div>
