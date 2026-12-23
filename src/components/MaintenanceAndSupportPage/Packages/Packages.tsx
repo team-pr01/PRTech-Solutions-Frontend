@@ -2,9 +2,9 @@
 import { useEffect, useState } from "react";
 import Container from "../../Reusable/Container/Container";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
-import { Link } from "react-router-dom";
-import PackageCard, { type Currency } from "./PackageCard";
+import PackageCard, { type Currency, type Package } from "./PackageCard";
 import { PACKAGES } from "../../../data/maintenancePackages.data";
+import ChoosePackageModal from "../ChoosePackageModal/ChoosePackageModal";
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -37,6 +37,15 @@ const Packages = () => {
   const [currency, setCurrency] = useState<Currency>("USD");
   const shouldReduceMotion = useReducedMotion();
 
+  // Modal state
+  const [isChooseModalOpen, setIsChooseModalOpen] = useState(false);
+  const [selectedPackage, setSelectedPackage] = useState<Package | null>(null);
+
+  const handleChoosePackage = (pkg: Package) => {
+    setSelectedPackage(pkg);
+    setIsChooseModalOpen(true);
+  };
+
   // Detect on mount (client only). Runs once.
   useEffect(() => {
     setCurrency(detectCurrency());
@@ -53,6 +62,7 @@ const Packages = () => {
 
   return (
     <section
+      id="maintenance-packages"
       aria-labelledby="packages-heading"
       className="relative font-Manrope overflow-hidden bg-neutral-16"
     >
@@ -86,109 +96,112 @@ const Packages = () => {
 
       <Container>
         <div className="relative z-10 sectionPadding">
-          {/* Header */}
-          <div className="text-center max-w-3xl mx-auto">
-            <motion.div
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-neutral-15 border border-neutral-83"
-              variants={fadeUpVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
-              custom={0.05}
-            >
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-primary-10 opacity-70 animate-ping" />
-                <span className="relative inline-flex size-2 rounded-full bg-primary-10" />
-              </span>
-              <p className="text-[11px] font-semibold tracking-wider text-neutral-99 uppercase">
-                Transparent pricing
-              </p>
-            </motion.div>
+          {/* Header row: left heading + description, right billing toggle */}
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 lg:gap-12">
+            {/* Left: heading + description */}
+            <div className="max-w-2xl">
+              <motion.div
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-neutral-15 border border-neutral-83"
+                variants={fadeUpVariants}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.3 }}
+                custom={0.05}
+              >
+                <span className="relative flex size-2">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-primary-10 opacity-70 animate-ping" />
+                  <span className="relative inline-flex size-2 rounded-full bg-primary-10" />
+                </span>
+                <p className="text-[11px] font-semibold tracking-wider text-neutral-99 uppercase">
+                  Transparent pricing
+                </p>
+              </motion.div>
 
-            <motion.h2
-              id="packages-heading"
-              className="heading text-white mt-5"
-              variants={fadeUpVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
-              custom={0.15}
-            >
-              Maintenance{" "}
-              <span className="font-Playfair-Display italic font-medium">
-                Plans
-              </span>{" "}
-              <span className="text-primary-10">That Fit</span>
-            </motion.h2>
+              <motion.h2
+                id="packages-heading"
+                className="heading text-white mt-5"
+                variants={fadeUpVariants}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.3 }}
+                custom={0.15}
+              >
+                Maintenance{" "}
+                <span className="font-Playfair-Display italic font-medium">
+                  Plans
+                </span>{" "}
+                <span className="text-primary-10">That Fit</span>
+              </motion.h2>
 
-            <motion.p
-              className="description text-neutral-88 mt-4 mx-auto max-w-xl"
-              variants={fadeUpVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
-              custom={0.25}
-            >
-              Choose the coverage your system needs. Switch monthly or yearly —
-              cancel anytime.
-            </motion.p>
-          </div>
-
-          {/* Billing toggle only */}
-          <motion.div
-            className="mt-9 flex flex-col items-center gap-3"
-            variants={fadeUpVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            custom={0.35}
-          >
-            <div
-              role="group"
-              aria-label="Billing cycle"
-              className="relative inline-flex items-center p-1 rounded-full bg-neutral-15 border border-neutral-83 backdrop-blur-sm"
-            >
-              {(["monthly", "yearly"] as BillingCycle[]).map((cycle) => {
-                const isActive = billing === cycle;
-                return (
-                  <button
-                    key={cycle}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => setBilling(cycle)}
-                    className="relative px-6 sm:px-7 py-2.5 rounded-full text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-10"
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="billing-pill-dark"
-                        className="absolute inset-0 rounded-full bg-gradient-primary-button shadow-chip"
-                        transition={{
-                          type: "spring",
-                          stiffness: 400,
-                          damping: 32,
-                        }}
-                      />
-                    )}
-                    <span
-                      className={`relative capitalize ${
-                        isActive ? "text-white" : "text-neutral-76"
-                      }`}
-                    >
-                      {cycle}
-                    </span>
-                  </button>
-                );
-              })}
+              <motion.p
+                className="description text-neutral-88 mt-4 max-w-xl"
+                variants={fadeUpVariants}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.3 }}
+                custom={0.25}
+              >
+                Choose the coverage your system needs. Switch monthly or yearly
+                — cancel anytime.
+              </motion.p>
             </div>
 
-            <p className="text-xs font-medium text-neutral-76">
-              Save <span className="text-primary-35 font-bold">2 months</span>{" "}
-              with yearly billing
-            </p>
-          </motion.div>
+            {/* Right: billing toggle */}
+            <motion.div
+              className="flex flex-col items-start lg:items-end gap-3 shrink-0"
+              variants={fadeUpVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.3 }}
+              custom={0.35}
+            >
+              <div
+                role="group"
+                aria-label="Billing cycle"
+                className="relative inline-flex items-center p-1 rounded-full bg-neutral-15 border border-neutral-83 backdrop-blur-sm"
+              >
+                {(["monthly", "yearly"] as BillingCycle[]).map((cycle) => {
+                  const isActive = billing === cycle;
+                  return (
+                    <button
+                      key={cycle}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => setBilling(cycle)}
+                      className="relative px-6 sm:px-7 py-2.5 rounded-full text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-10"
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="billing-pill-dark"
+                          className="absolute inset-0 rounded-full bg-gradient-primary-button shadow-chip"
+                          transition={{
+                            type: "spring",
+                            stiffness: 400,
+                            damping: 32,
+                          }}
+                        />
+                      )}
+                      <span
+                        className={`relative capitalize ${
+                          isActive ? "text-white" : "text-neutral-76"
+                        }`}
+                      >
+                        {cycle}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="text-xs font-medium text-neutral-76">
+                Save <span className="text-primary-35 font-bold">2 months</span>{" "}
+                with yearly billing
+              </p>
+            </motion.div>
+          </div>
 
           {/* Package cards */}
-          <div className="mt-12 lg:mt-16 grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 items-stretch">
+          <div className="mt-12 lg:mt-16 grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 items-start">
             {PACKAGES?.map((pkg, idx) => (
               <PackageCard
                 key={pkg.id}
@@ -196,12 +209,13 @@ const Packages = () => {
                 billing={billing}
                 currency={currency}
                 index={idx}
+                onSelect={() => handleChoosePackage(pkg)}
               />
             ))}
           </div>
 
           {/* Enterprise strip */}
-          <motion.div
+          {/* <motion.div
             className="mt-10 sm:mt-12 rounded-[28px] border border-neutral-83 bg-neutral-15 backdrop-blur-sm p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-5"
             variants={fadeUpVariants}
             initial="hidden"
@@ -231,9 +245,17 @@ const Packages = () => {
                 </motion.button>
               </Link>
             </div>
-          </motion.div>
+          </motion.div> */}
         </div>
       </Container>
+
+      <ChoosePackageModal
+        isModalOpen={isChooseModalOpen}
+        setIsModalOpen={setIsChooseModalOpen}
+        selectedPackage={selectedPackage}
+        billing={billing}
+        currency={currency}
+      />
     </section>
   );
 };

@@ -14,7 +14,7 @@ const DiscoveryCallSuccessState = ({ onClick }: DiscoveryCallSuccessStateProps) 
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="flex flex-col items-center justify-center h-full min-h-100 text-center px-6 py-12"
+      className="flex flex-col items-center justify-center h-full text-center px-6 py-12 min-h-[58vh]"
     >
       {/* Animated success icon with ring */}
       <motion.div
@@ -83,16 +83,6 @@ const DiscoveryCallSuccessState = ({ onClick }: DiscoveryCallSuccessStateProps) 
           label="Submit Another Request"
         />
       </motion.div>
-
-      {/* Optional secondary link */}
-      <motion.button
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.75, duration: 0.4 }}
-        className="mt-4 text-sm text-neutral-500 hover:text-primary-10 transition-colors"
-      >
-        Return to home
-      </motion.button>
     </motion.div>
   );
 };

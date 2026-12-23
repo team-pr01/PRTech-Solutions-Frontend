@@ -1,5 +1,10 @@
-import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+/* eslint-disable react-refresh/only-export-components */
+import { useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from "framer-motion";
 
 export type Currency = "USD" | "BDT" | "INR";
 
@@ -12,6 +17,7 @@ export interface Package {
   id: string;
   name: string;
   tagline: string;
+  bestFor: string;
   prices: {
     BDT: number;
     INR: number;
@@ -22,7 +28,9 @@ export interface Package {
   ctaHref: string;
   responseChip: string;
   outcome: string;
+  highlights: string[];
   featureGroups: FeatureGroup[];
+  slaNotes: string[];
 }
 
 interface PackageCardProps {
@@ -30,18 +38,18 @@ interface PackageCardProps {
   billing: "monthly" | "yearly";
   currency: Currency;
   index: number;
+  onSelect: () => void;
 }
 
-const CURRENCY_META: Record<
-  Currency,
-  { symbol: string; codeLabel: string }
-> = {
+const CURRENCY_META: Record<Currency, { symbol: string; codeLabel: string }> = {
   USD: { symbol: "$", codeLabel: "USD" },
   BDT: { symbol: "৳", codeLabel: "BDT" },
   INR: { symbol: "₹", codeLabel: "INR" },
 };
 
-const formatPrice = (value: number) =>
+const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+export const formatPrice = (value: number) =>
   value.toLocaleString("en-US", { maximumFractionDigits: 0 });
 
 const PackageCard = ({
@@ -49,16 +57,23 @@ const PackageCard = ({
   billing,
   currency,
   index,
+  onSelect,
 }: PackageCardProps) => {
   const shouldReduceMotion = useReducedMotion();
+  const [expanded, setExpanded] = useState(false);
+
   const isYearly = billing === "yearly";
   const meta = CURRENCY_META[currency];
 
-  // Yearly = 10× monthly (2 months free). Adjust here if you change the ratio.
   const monthlyAmount = pkg.prices[currency];
   const yearlyAmount = monthlyAmount * 10;
   const displayAmount = isYearly ? yearlyAmount : monthlyAmount;
   const priceSuffix = isYearly ? "/year" : "/month";
+
+  const totalItems = pkg.featureGroups.reduce(
+    (sum, group) => sum + group.items.length,
+    0
+  );
 
   return (
     <motion.div
@@ -68,7 +83,7 @@ const PackageCard = ({
       transition={{
         duration: 0.75,
         delay: 0.08 * index,
-        ease: [0.22, 1, 0.36, 1],
+        ease: EASE_OUT_EXPO,
       }}
       whileHover={shouldReduceMotion ? undefined : { y: -6 }}
       className={`relative flex flex-col rounded-[28px] overflow-hidden ${
@@ -117,7 +132,7 @@ const PackageCard = ({
         </div>
       )}
 
-      <div className="relative p-6 sm:p-7 flex flex-col flex-1">
+      <div className="relative p-6 sm:p-7 flex flex-col">
         {/* Plan identity */}
         <div className="pr-24">
           <h3 className="text-lg sm:text-xl font-bold text-white">
@@ -125,6 +140,13 @@ const PackageCard = ({
           </h3>
           <p className="mt-1.5 text-sm text-neutral-76 leading-snug">
             {pkg.tagline}
+          </p>
+        </div>
+
+        {/* Best for */}
+        <div className="mt-3">
+          <p className="text-[11px] font-semibold text-neutral-76">
+            <span className="text-primary-35">Best for:</span> {pkg.bestFor}
           </p>
         </div>
 
@@ -181,21 +203,20 @@ const PackageCard = ({
 
         {/* CTA */}
         <div className="mt-5">
-          <Link to={pkg.ctaHref} className="block">
-            <motion.button
-              type="button"
-              whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
-              whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-              transition={{ type: "spring", stiffness: 400, damping: 25 }}
-              className={`w-full px-5 py-3.5 rounded-xl font-semibold text-sm transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-10 ${
-                pkg.popular
-                  ? "bg-gradient-primary-button text-white shadow-button hover:brightness-110"
-                  : "bg-neutral-15 text-white border border-neutral-83 hover:border-primary-10 hover:bg-primary-30"
-              }`}
-            >
-              {pkg.ctaLabel}
-            </motion.button>
-          </Link>
+          <motion.button
+            type="button"
+            whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+            className={`w-full px-5 py-3.5 rounded-xl font-semibold text-sm transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-10 ${
+              pkg.popular
+                ? "bg-gradient-primary-button text-white shadow-button hover:brightness-110"
+                : "bg-neutral-15 text-white border border-neutral-83 hover:border-primary-10 hover:bg-primary-30"
+            }`}
+            onClick={onSelect}
+          >
+            {pkg.ctaLabel}
+          </motion.button>
         </div>
 
         {/* Outcome statement */}
@@ -209,76 +230,207 @@ const PackageCard = ({
           className="mt-6 h-px w-full bg-gradient-why-work-with-us-section-divider"
         />
 
-        {/* Grouped features */}
-        <div className="mt-5 space-y-5 flex-1">
-          {pkg.featureGroups.map((group, gIdx) => (
-            <div key={gIdx}>
-              <p className="text-[10px] font-bold tracking-[0.12em] uppercase text-neutral-76 mb-2.5">
-                {group.label}
-              </p>
-              <ul className="space-y-2.5">
-                {group.items.map((item, iIdx) => {
-                  const isInherited = item.startsWith("Everything in");
-                  return (
-                    <li
-                      key={iIdx}
-                      className={`flex items-start gap-2.5 text-sm leading-relaxed ${
-                        isInherited
-                          ? "text-primary-35 font-semibold"
-                          : "text-neutral-99"
-                      }`}
-                    >
-                      {isInherited ? (
+        {/* Key highlights */}
+        <div className="mt-5">
+          <p className="text-[10px] font-bold tracking-[0.12em] uppercase text-neutral-76 mb-3">
+            Key highlights
+          </p>
+          <ul className="space-y-2.5">
+            {pkg.highlights.map((item, idx) => (
+              <li
+                key={idx}
+                className="flex items-start gap-2.5 text-sm leading-relaxed text-neutral-99"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`mt-0.5 shrink-0 flex items-center justify-center w-4 h-4 rounded-full ${
+                    pkg.popular
+                      ? "bg-primary-10 text-white"
+                      : "bg-primary-30 text-primary-10"
+                  }`}
+                >
+                  <svg
+                    className="w-2.5 h-2.5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="m5 12 5 5 9-9" />
+                  </svg>
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Expandable full feature list */}
+        <AnimatePresence initial={false}>
+          {expanded && (
+            <motion.div
+              key="expanded"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{
+                height: "auto",
+                opacity: 1,
+                transition: {
+                  height: {
+                    duration: shouldReduceMotion ? 0 : 0.4,
+                    ease: EASE_OUT_EXPO,
+                  },
+                  opacity: {
+                    duration: shouldReduceMotion ? 0 : 0.25,
+                    delay: shouldReduceMotion ? 0 : 0.08,
+                  },
+                },
+              }}
+              exit={{
+                height: 0,
+                opacity: 0,
+                transition: {
+                  height: {
+                    duration: shouldReduceMotion ? 0 : 0.3,
+                    ease: EASE_OUT_EXPO,
+                  },
+                  opacity: { duration: shouldReduceMotion ? 0 : 0.15 },
+                },
+              }}
+              className="overflow-hidden"
+            >
+              <div className="pt-5 space-y-5">
+                {pkg.featureGroups.map((group, gIdx) => (
+                  <div key={gIdx}>
+                    <p className="text-[10px] font-bold tracking-[0.12em] uppercase text-neutral-76 mb-2.5">
+                      {group.label}
+                    </p>
+                    <ul className="space-y-2.5">
+                      {group.items.map((item, iIdx) => {
+                        const isInherited = item.startsWith("Everything in");
+                        return (
+                          <li
+                            key={iIdx}
+                            className={`flex items-start gap-2.5 text-sm leading-relaxed ${
+                              isInherited
+                                ? "text-primary-35 font-semibold"
+                                : "text-neutral-99"
+                            }`}
+                          >
+                            {isInherited ? (
+                              <span
+                                aria-hidden="true"
+                                className="mt-0.5 shrink-0 flex items-center justify-center w-4 h-4 rounded-full bg-primary-30 text-primary-10"
+                              >
+                                <svg
+                                  className="w-2.5 h-2.5"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="3"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                >
+                                  <path d="M12 5v14" />
+                                  <path d="m19 12-7 7-7-7" />
+                                </svg>
+                              </span>
+                            ) : (
+                              <span
+                                aria-hidden="true"
+                                className={`mt-0.5 shrink-0 flex items-center justify-center w-4 h-4 rounded-full ${
+                                  pkg.popular
+                                    ? "bg-primary-10 text-white"
+                                    : "bg-primary-30 text-primary-10"
+                                }`}
+                              >
+                                <svg
+                                  className="w-2.5 h-2.5"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="3"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                >
+                                  <path d="m5 12 5 5 9-9" />
+                                </svg>
+                              </span>
+                            )}
+                            <span>{item}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))}
+
+                {/* SLA / operational notes */}
+                <div className="rounded-xl border border-neutral-83 bg-neutral-15/60 p-4">
+                  <p className="text-[10px] font-bold tracking-[0.12em] uppercase text-neutral-76 mb-2.5">
+                    Plan notes
+                  </p>
+                  <ul className="space-y-2">
+                    {pkg.slaNotes.map((note, nIdx) => (
+                      <li
+                        key={nIdx}
+                        className="flex items-start gap-2 text-xs text-neutral-76 leading-relaxed"
+                      >
                         <span
                           aria-hidden="true"
-                          className="mt-0.5 shrink-0 flex items-center justify-center w-4 h-4 rounded-full bg-primary-30 text-primary-10"
-                        >
-                          <svg
-                            className="w-2.5 h-2.5"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <path d="M12 5v14" />
-                            <path d="m19 12-7 7-7-7" />
-                          </svg>
-                        </span>
-                      ) : (
-                        <span
-                          aria-hidden="true"
-                          className={`mt-0.5 shrink-0 flex items-center justify-center w-4 h-4 rounded-full ${
-                            pkg.popular
-                              ? "bg-primary-10 text-white"
-                              : "bg-primary-30 text-primary-10"
-                          }`}
-                        >
-                          <svg
-                            className="w-2.5 h-2.5"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <path d="m5 12 5 5 9-9" />
-                          </svg>
-                        </span>
-                      )}
-                      <span>{item}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+                          className="mt-1.5 size-1.5 rounded-full bg-primary-35 shrink-0"
+                        />
+                        <span>{note}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* See more / See less button */}
+        <div className="mt-6 pt-4 border-t border-neutral-83">
+          <button
+            type="button"
+            onClick={() => setExpanded((prev) => !prev)}
+            aria-expanded={expanded}
+            className="w-full flex items-center justify-between gap-3 text-sm font-semibold text-neutral-99 hover:text-primary-35 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-10 rounded-md py-1"
+          >
+            <span>
+              {expanded
+                ? "See less"
+                : `See all ${totalItems} features`}
+            </span>
+            <span
+              className={`shrink-0 flex items-center justify-center w-7 h-7 rounded-full border transition-all duration-300 ${
+                pkg.popular
+                  ? "bg-primary-10 border-primary-10 text-white"
+                  : "bg-primary-30 border-primary-65 text-primary-35"
+              }`}
+            >
+              <svg
+                className={`w-3.5 h-3.5 transition-transform duration-300 ${
+                  expanded ? "rotate-180" : ""
+                }`}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </span>
+          </button>
         </div>
 
         {/* Card footer trust line */}
-        <div className="mt-6 pt-4 border-t border-neutral-83 flex items-center justify-between text-[11px] text-neutral-76">
+        <div className="mt-4 flex items-center justify-between text-[11px] text-neutral-76">
           <span className="inline-flex items-center gap-1.5">
             <svg
               className="w-3.5 h-3.5 text-primary-10"

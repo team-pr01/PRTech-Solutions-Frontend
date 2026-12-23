@@ -3,7 +3,7 @@ import { ICONS, IMAGES } from "../../../assets";
 import Container from "../../Reusable/Container/Container";
 import Button from "../../Reusable/Button/Button";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
-import FeasibilityReviewFormModal from "../../Homepage/FeasibilityReviewFormModal/FeasibilityReviewFormModal";
+import StrategicConsultModal from "../../Shared/StrategicConsultModal/StrategicConsultModal";
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -21,7 +21,7 @@ interface CoverageHighlight {
 const MaintenanceAndSupportHero = ({
   onExplorePackages,
 }: MaintenanceAndSupportHeroProps) => {
-  const [isFeasibilityReviewModalOpen, setIsFeasibilityReviewModalOpen] =
+  const [isStrategicConsultModalOpen, setIsStrategicConsultModalOpen] =
     useState<boolean>(false);
   const shouldReduceMotion = useReducedMotion();
 
@@ -298,7 +298,7 @@ const MaintenanceAndSupportHero = ({
               <Button
                 variant="tertiary"
                 onClick={handleScrollToPackages}
-                label="Compare Monthly & Yearly Plans"
+                label="Checkout Monthly & Yearly Plans"
                 className="w-full md:w-fit"
               />
             </motion.div>
@@ -312,7 +312,7 @@ const MaintenanceAndSupportHero = ({
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
             >
               <Button
-                onClick={() => setIsFeasibilityReviewModalOpen(true)}
+                onClick={() => setIsStrategicConsultModalOpen(true)}
                 label="Get a Free System Health Audit"
                 className="w-full md:w-fit"
               />
@@ -357,9 +357,10 @@ const MaintenanceAndSupportHero = ({
         </div>
       </Container>
 
-      <FeasibilityReviewFormModal
-        isModalOpen={isFeasibilityReviewModalOpen}
-        setIsModalOpen={setIsFeasibilityReviewModalOpen}
+      <StrategicConsultModal
+        isModalOpen={isStrategicConsultModalOpen}
+        setIsModalOpen={setIsStrategicConsultModalOpen}
+        showServiceContext={false}
       />
     </section>
   );
